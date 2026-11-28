@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "protege",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "server.py"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "car-picks-you",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "the-car-picks-you",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    }
+  ]
+}

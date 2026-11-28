@@ -1,0 +1,2 @@
+anthropic>=2.14
+google-genai>=1.30

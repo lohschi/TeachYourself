@@ -1,0 +1,960 @@
+<title>Protégé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: exercise-book study room. Left column = lesson setup / the student's notebook; right = graph-paper classroom with the conversation. */
+:root {
+  --paper: #f5f7fb;
+  --surface: #ffffff;
+  --ink: #18202e;
+  --muted: #5a6577;
+  --rule: #dfe5ef;
+  --rule-strong: #c6cfdd;
+  --blue: #2846d4;
+  --blue-soft: #e6ebfd;
+  --red: #cf3434;
+  --red-soft: #fbe9e8;
+  --green: #1d8656;
+  --green-soft: #e3f4eb;
+  --amber: #b66a00;
+  --amber-soft: #fbf0dc;
+  --plum: #8a3fb5;
+  --plum-soft: #f2e7f8;
+  --shadow: 0 1px 2px rgba(24, 32, 46, .06), 0 4px 14px rgba(24, 32, 46, .06);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-hand: "Kalam", "Comic Sans MS", "Bradley Hand", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f131b; --surface: #171c27; --ink: #e5eaf3; --muted: #95a1b6;
+    --rule: #222a38; --rule-strong: #2f3949;
+    --blue: #8399ff; --blue-soft: #1d2647; --red: #ff7b72; --red-soft: #3a1c1d;
+    --green: #52cf98; --green-soft: #15302a; --amber: #f0b04a; --amber-soft: #352915;
+    --plum: #c997ea; --plum-soft: #2e1f3b;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f131b; --surface: #171c27; --ink: #e5eaf3; --muted: #95a1b6;
+  --rule: #222a38; --rule-strong: #2f3949;
+  --blue: #8399ff; --blue-soft: #1d2647; --red: #ff7b72; --red-soft: #3a1c1d;
+  --green: #52cf98; --green-soft: #15302a; --amber: #f0b04a; --amber-soft: #352915;
+  --plum: #c997ea; --plum-soft: #2e1f3b;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  display: flex; flex-direction: column;
+}
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.top {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.brand h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+.brand h1 .dot { color: var(--blue); }
+.brand p { margin: 0; color: var(--muted); }
+.status { margin-left: auto; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--muted); white-space: nowrap; }
+.status.ok { color: var(--green); border-color: currentColor; }
+.status.off { color: var(--red); border-color: currentColor; }
+
+.app {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(300px, 380px) 1fr;
+}
+.side {
+  border-right: 1px solid var(--rule); background: var(--surface);
+  overflow-y: auto; min-width: 0;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 20px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.eyebrow { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 700; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+input[type=text], textarea {
+  width: 100%; box-sizing: border-box; border: 1px solid var(--rule-strong); border-radius: 8px;
+  background: var(--paper); padding: 10px 12px;
+}
+textarea { resize: vertical; }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--rule-strong); background: var(--surface); border-radius: 999px;
+  padding: 4px 11px; font-size: 13px; cursor: pointer; color: var(--muted);
+}
+.chip:hover { color: var(--blue); border-color: var(--blue); }
+details.notes summary { cursor: pointer; font-weight: 700; }
+details.notes[open] summary { margin-bottom: 8px; }
+
+.levels { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.levels legend { padding: 0; font-weight: 700; margin-bottom: 8px; }
+.level { position: relative; }
+.level input { position: absolute; opacity: 0; inset: 0; }
+.level label {
+  display: flex; flex-direction: column; gap: 4px; height: 100%; box-sizing: border-box;
+  border: 1.5px solid var(--rule-strong); border-radius: 10px; padding: 10px 11px; cursor: pointer;
+  background: var(--surface);
+}
+.level input:checked + label { border-color: var(--lc); background: var(--lcs); }
+.level input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+.lv-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.lv-name { font-family: var(--f-display); font-weight: 700; font-size: 15.5px; }
+.pips { display: flex; gap: 3px; }
+.pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--rule-strong); }
+.pips i.on { background: var(--lc); }
+.lv-who { font-size: 12.5px; color: var(--muted); }
+.lv-desc { font-size: 13px; }
+.lv-kid { --lc: var(--green); --lcs: var(--green-soft); }
+.lv-peer { --lc: var(--blue); --lcs: var(--blue-soft); }
+.lv-skeptic { --lc: var(--amber); --lcs: var(--amber-soft); }
+.lv-rival { --lc: var(--plum); --lcs: var(--plum-soft); }
+
+.toggle { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.toggle input { margin-top: 4px; accent-color: var(--blue); }
+.toggle b { display: block; }
+
+.btn {
+  border: 0; border-radius: 9px; padding: 11px 16px; cursor: pointer; font-weight: 700;
+  background: var(--blue); color: var(--surface);
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule-strong); }
+.btn.ghost:hover { border-color: var(--blue); color: var(--blue); }
+.btn.wide { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1 1 auto; }
+
+.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.history li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.history .t { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.history .m { grid-column: 1; font-size: 12.5px; color: var(--muted); }
+.history .s { grid-row: 1 / span 2; grid-column: 2; font-family: var(--f-display); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* student card */
+.student { display: flex; gap: 12px; align-items: center; }
+.avatar {
+  width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--lcs); color: var(--lc); font-family: var(--f-display); font-weight: 800; font-size: 22px;
+  border: 2px solid var(--lc);
+}
+.student h2 { margin: 0; font-family: var(--f-display); font-size: 21px; }
+.student p { margin: 0; color: var(--muted); font-size: 13px; }
+.meter-wrap { display: flex; flex-direction: column; gap: 6px; }
+.meter-label { display: flex; justify-content: space-between; font-size: 13px; }
+.meter-label b { font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 10px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.meter span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--blue); border-radius: 99px; transition: width .6s ease; }
+.meter::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent calc(25% - 1px), var(--surface) 0 25%, transparent 0 calc(50% - 1px), var(--surface) 0 50%, transparent 0 calc(75% - 1px), var(--surface) 0 75%, transparent 0);
+}
+.mood { align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); }
+.mood.confused, .mood.doubtful { background: var(--amber-soft); color: var(--amber); }
+.mood.got_it { background: var(--green-soft); color: var(--green); }
+
+.notebook {
+  border: 1px solid var(--rule-strong); border-radius: 6px; padding: 10px 12px 12px 34px; position: relative;
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 100% 30px; background-position: 0 8px;
+}
+.notebook::before { content: ""; position: absolute; top: 0; bottom: 0; left: 24px; width: 1.5px; background: var(--red); opacity: .45; }
+.notebook h3 { margin: 0; font-family: var(--f-hand); font-weight: 700; font-size: 19px; line-height: 30px; }
+.notebook ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.notebook li { font-family: var(--f-hand); font-size: 16.5px; line-height: 30px; position: relative; counter-increment: n; padding-right: 22px; }
+.notebook li::before { content: counter(n) "."; position: absolute; left: -26px; color: var(--muted); font-size: 14px; }
+.notebook li .mk { position: absolute; right: 0; top: 0; font-weight: 700; }
+.notebook li.bad { color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; }
+.notebook li.bad .mk { color: var(--red); text-decoration: none; }
+.notebook li.good .mk { color: var(--green); }
+.notebook .empty { font-family: var(--f-hand); color: var(--muted); font-size: 16px; line-height: 30px; margin: 0; }
+
+/* classroom */
+.room { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.room-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-block: 10px; padding-left: 20px; padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--rule); background: var(--surface); font-size: 13.5px;
+}
+.room-bar .topic { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.room-bar .tag { color: var(--muted); }
+.room-bar .mini { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+.board {
+  flex: 1; min-height: 0; overflow-y: auto;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.log {
+  max-width: 760px; margin: 0 auto; box-sizing: border-box;
+  padding-block: 24px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px;
+}
+.example-tag { align-self: center; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px dashed var(--rule-strong); padding: 4px 12px; border-radius: 99px; }
+.msg { display: flex; flex-direction: column; gap: 4px; max-width: 86%; min-width: 0; }
+.msg .who { font-size: 12px; font-weight: 700; color: var(--muted); }
+.bubble { padding: 11px 14px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: var(--shadow); }
+.msg.student { align-self: flex-start; }
+.msg.student .bubble { background: var(--surface); border: 1px solid var(--rule); border-top-left-radius: 4px; }
+.msg.teacher { align-self: flex-end; align-items: flex-end; }
+.msg.teacher .bubble { background: var(--blue); color: var(--surface); border-top-right-radius: 4px; }
+.coach-note { font-family: var(--f-hand); font-size: 15.5px; line-height: 1.35; max-width: 100%; text-align: right; }
+.coach-note.accurate { color: var(--green); }
+.coach-note.mostly { color: var(--amber); }
+.coach-note.inaccurate { color: var(--red); }
+.coach-note.no_content { color: var(--muted); }
+.sys { align-self: center; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; text-align: center; }
+.sys.err { color: var(--red); border-color: currentColor; }
+.sys button { border: 1px solid currentColor; background: transparent; border-radius: 6px; padding: 2px 10px; cursor: pointer; color: inherit; }
+.divider { align-self: stretch; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--rule-strong); }
+.typing .bubble { display: flex; gap: 5px; align-items: center; color: var(--muted); }
+.typing .dots { display: inline-flex; gap: 4px; }
+.typing .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bob 1.1s infinite ease-in-out; }
+.typing .dots i:nth-child(2) { animation-delay: .15s; } .typing .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes bob { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+.composer {
+  border-top: 1px solid var(--rule); background: var(--surface);
+  padding-block: 10px 12px; padding-left: 20px; padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.composer-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.moves { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.moves span { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+.write { display: flex; gap: 8px; align-items: flex-end; }
+.write textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 200px; resize: none; }
+.icon-btn {
+  width: 46px; height: 46px; flex: none; border-radius: 9px; border: 1px solid var(--rule-strong);
+  background: var(--surface); cursor: pointer; display: grid; place-items: center; color: var(--muted);
+}
+.icon-btn:hover { color: var(--blue); border-color: var(--blue); }
+.icon-btn.on { background: var(--red); border-color: var(--red); color: var(--surface); animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .75; } }
+.composer .note { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+/* report card */
+.report { max-width: 760px; margin: 0 auto; box-sizing: border-box; padding-block: 24px 40px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.score-head { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.score { font-family: var(--f-display); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 2px; }
+.score .num { font-size: 64px; letter-spacing: -.03em; }
+.score .of { font-size: 20px; color: var(--muted); }
+.score-head h2 { margin: 0 0 4px; font-family: var(--f-display); font-size: 22px; text-wrap: balance; }
+.score-head p { margin: 0; color: var(--muted); }
+.verdict { display: inline-block; margin-top: 6px; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 99px; }
+.verdict.hi { background: var(--green-soft); color: var(--green); }
+.verdict.mid { background: var(--amber-soft); color: var(--amber); }
+.verdict.lo { background: var(--red-soft); color: var(--red); }
+.qs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.qs li { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.qs li:first-child { border-top: 0; padding-top: 0; }
+.qs .q { font-weight: 700; min-width: 0; }
+.qs .ans { grid-column: 1; font-family: var(--f-hand); font-size: 17px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.qs .model { grid-column: 1; font-size: 13.5px; color: var(--muted); min-width: 0; }
+.qs .model b { color: var(--ink); }
+.stamp { grid-column: 2; grid-row: 1 / span 3; align-self: start; font-family: var(--f-hand); font-weight: 700; font-size: 17px; border: 2px solid currentColor; border-radius: 8px; padding: 0 8px; transform: rotate(-6deg); white-space: nowrap; }
+.stamp.full { color: var(--green); } .stamp.partial { color: var(--amber); } .stamp.none { color: var(--red); }
+.fb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.fb h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 16px; }
+.fb ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb.good h3 { color: var(--green); } .fb.gap h3 { color: var(--amber); } .fb.wrong h3 { color: var(--red); }
+.fb .none { color: var(--muted); margin: 0; }
+.next { border-left: 3px solid var(--blue); padding-left: 12px; margin: 0; }
+.loading-card { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-block: 40px; }
+.loading-card .pen { font-family: var(--f-hand); font-size: 22px; }
+
+.unavail { border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin: 0; }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { display: flex; flex-direction: column; }
+  .side { border-right: 0; border-bottom: 1px solid var(--rule); overflow: visible; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .app.in-lesson .room { order: -1; }
+  .board { height: 62dvh; flex: none; }
+  .room-bar, .composer, .log, .report { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+  .msg { max-width: 94%; }
+  .score .num { font-size: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<header class="top">
+  <div class="brand">
+    <h1>Protégé<span class="dot">.</span></h1>
+    <p>Learn a topic by teaching it to an AI student.</p>
+  </div>
+  <span class="status" id="status">Connecting to Claude…</span>
+</header>
+
+<main class="app" id="app">
+  <aside class="side">
+    <!-- SETUP -->
+    <section id="setupPanel" style="display:flex;flex-direction:column;gap:20px">
+      <div class="field">
+        <label for="topic">What are you learning?</label>
+        <input type="text" id="topic" value="Photosynthesis" autocomplete="off" maxlength="160">
+        <div class="suggest" id="suggest">
+          <button type="button" class="chip">Supply and demand</button>
+          <button type="button" class="chip">Recursion</button>
+          <button type="button" class="chip">The TCP handshake</button>
+          <button type="button" class="chip">Bayes' theorem</button>
+          <button type="button" class="chip">Causes of World War I</button>
+        </div>
+      </div>
+
+      <details class="notes">
+        <summary>Add your lecture notes (optional)</summary>
+        <div class="field">
+          <textarea id="notes" rows="6" placeholder="Paste slides, a textbook passage or your own summary. The coach checks your teaching against it, and the exam sticks to it."></textarea>
+        </div>
+      </details>
+
+      <fieldset class="levels">
+        <legend>Pick your student</legend>
+        <div class="level lv-kid">
+          <input type="radio" name="level" id="lv-kid" value="kid">
+          <label for="lv-kid">
+            <span class="lv-head"><span class="lv-name">Pip</span><span class="pips" aria-label="Difficulty 1 of 4"><i class="on"></i><i></i><i></i><i></i></span></span>
+            <span class="lv-who">Curious kid · age 10</span>
+            <span class="lv-desc">Needs simple words and analogies. Asks "why?" a lot.</span>
+          </label>
+        </div>
+        <div class="level lv-peer">
+          <input type="radio" name="level" id="lv-peer" value="peer" checked>
+          <label for="lv-peer">
+            <span class="lv-head"><span class="lv-name">Milo</span><span class="pips" aria-label="Difficulty 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span></span>
+            <span class="lv-who">Classmate · first year</span>
+            <span class="lv-desc">Wants examples and links. Brings common misconceptions.</span>
+          </label>
+        </div>
+        <div class="level lv-skeptic">
+          <input type="radio" name="level" id="lv-skeptic" value="skeptic">
+          <label for="lv-skeptic">
+            <span class="lv-head"><span class="lv-name">Rhea</span><span class="pips" aria-label="Difficulty 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+            <span class="lv-who">Skeptic · top of the class</span>
+            <span class="lv-desc">Challenges claims, spots contradictions, wants reasons.</span>
+          </label>
+        </div>
+        <div class="level lv-rival">
+          <input type="radio" name="level" id="lv-rival" value="rival">
+          <label for="lv-rival">
+            <span class="lv-head"><span class="lv-name">Theo</span><span class="pips" aria-label="Difficulty 4 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+            <span class="lv-who">Grad student · other field</span>
+            <span class="lv-desc">Probes edge cases and slips in subtle errors to test you.</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <label class="toggle" for="coach">
+        <input type="checkbox" id="coach" checked>
+        <span><b>Show coach marks while I teach</b><span class="hint">A hidden coach marks each explanation in red or green pen. Turn it off for exam conditions.</span></span>
+      </label>
+
+      <p class="unavail" id="unavail" hidden>The AI student needs Claude. Run server.py with your Claude API key and open http://127.0.0.1:8000, or open this page on claude.ai.</p>
+      <button class="btn wide" id="startBtn" type="button">Start the lesson</button>
+
+      <div id="historyWrap" hidden>
+        <p class="eyebrow">Your recent lessons</p>
+        <ul class="history" id="history"></ul>
+      </div>
+    </section>
+
+    <!-- STUDENT -->
+    <section id="studentPanel" hidden style="flex-direction:column;gap:18px">
+      <div class="student" id="studentCard">
+        <div class="avatar" id="avatar">M</div>
+        <div><h2 id="sName">Milo</h2><p id="sWho">Classmate · first year</p></div>
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-label"><span>Understands so far</span><b id="uPct">0%</b></div>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><span id="meterFill"></span></div>
+        <span class="mood" id="mood">Curious</span>
+      </div>
+      <div class="notebook" id="nbWrap">
+        <h3 id="nbTitle">Milo's notebook</h3>
+        <ol id="notebook"></ol>
+        <p class="empty" id="nbEmpty">Nothing written down yet.</p>
+      </div>
+      <label class="toggle" for="ttsToggle" id="ttsRow" hidden>
+        <input type="checkbox" id="ttsToggle">
+        <span><b>Read replies aloud</b></span>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="examBtn" type="button" disabled>Give the exam</button>
+        <button class="btn ghost" id="endBtn" type="button">New topic</button>
+      </div>
+      <p class="hint" id="examHint">Teach at least two messages, then test what your student learned.</p>
+    </section>
+  </aside>
+
+  <section class="room">
+    <div class="room-bar" id="roomBar">
+      <span class="topic" id="rbTopic">Photosynthesis</span>
+      <span class="tag" id="rbTag">Example lesson with Milo</span>
+      <span class="mini" id="rbMini"></span>
+    </div>
+    <div class="board" id="board">
+      <div class="log" id="log" aria-live="polite">
+        <span class="example-tag">Example · how a lesson looks</span>
+        <div class="msg student"><span class="who">Milo</span><div class="bubble">Hey, I'm Milo. We have an exam on photosynthesis and I honestly don't get it yet. Where should we start?</div></div>
+        <div class="msg teacher"><span class="who">You</span><div class="bubble">Plants make their own food from light. They take in water through the roots and most of their mass comes from minerals in the soil.</div><span class="coach-note inaccurate">✗ Most of a plant's mass comes from CO₂ in the air, not from soil minerals.</span></div>
+        <div class="msg student"><span class="who">Milo</span><div class="bubble">Okay, so roots pull water and soil stuff up, and that soil stuff is what makes the plant bigger? Then what is the light actually for?</div></div>
+        <div class="msg teacher"><span class="who">You</span><div class="bubble">Wait, correction: the carbon comes from CO₂ in the air. Light gives the energy to turn CO₂ and water into glucose, and oxygen is released.</div><span class="coach-note accurate">✓ Accurate, and you caught your own mistake. Next: where in the cell this happens.</span></div>
+        <div class="msg student"><span class="who">Milo</span><div class="bubble">Oh! So the plant is mostly built out of air? That's wild. Does this happen everywhere in the leaf or in one special part?</div></div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="moves" id="moves">
+          <span>Teaching moves</span>
+          <button type="button" class="chip" data-move="Think of it like ">Use an analogy</button>
+          <button type="button" class="chip" data-move="Here's a concrete example: ">Give an example</button>
+          <button type="button" class="chip" data-move="Before we go on, explain back to me in your own words what you understood so far.">Ask them to explain back</button>
+          <button type="button" class="chip" data-move="Let me correct something I said earlier: ">Correct yourself</button>
+        </div>
+        <form class="write" id="form">
+          <label for="msg" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your explanation</label>
+          <textarea id="msg" rows="2" placeholder="Start a lesson, then explain the topic here…" disabled></textarea>
+          <button type="button" class="icon-btn" id="micBtn" title="Explain out loud" aria-label="Explain out loud" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <button type="submit" class="btn" id="sendBtn" disabled>Teach</button>
+        </form>
+        <p class="note" id="composerNote">Enter sends · Shift+Enter for a new line</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  const LEVELS = {
+    kid: {
+      name: "Pip", who: "Curious kid · age 10", short: "Curious kid", order: 0, exam: 3, words: 70, voice: "airy",
+      persona: "Pip, a cheerful, curious 10-year-old. Uses simple words. Gets lost when the teacher uses jargon or long abstract sentences and says so plainly (\"what does ___ mean?\"). Loves analogies to everyday things like toys, food, games and animals. Asks \"why?\" often.",
+      doubt: "Pip trusts the teacher completely and never questions facts; Pip only says it is confusing when it is too abstract or uses unknown words.",
+      examFor: "a curious 10-year-old: basic, concrete questions about the core idea",
+      open: (t) => `Hi teacher! I'm Pip. I've never heard of "${t}" before. What is it? Can you explain it so a ten-year-old gets it?`
+    },
+    peer: {
+      name: "Milo", who: "Classmate · first year", short: "Classmate", order: 1, exam: 4, words: 90, voice: "buttery",
+      persona: "Milo, a friendly first-year university classmate who is behind on this topic. Asks for concrete examples, asks how ideas connect, and now and then voices a typical beginner misconception about the topic as a question (\"so it's basically like…?\") for the teacher to confirm or correct. Phrase it as a guess, not a fact.",
+      doubt: "Milo mostly trusts the teacher but speaks up when two things the teacher said seem to contradict each other.",
+      examFor: "a first-year university student: core concepts, definitions and one worked example",
+      open: (t) => `Hey, I'm Milo. We have an exam on ${t} and I honestly don't get it yet. Where should we start?`
+    },
+    skeptic: {
+      name: "Rhea", who: "Skeptic · top of the class", short: "Skeptic", order: 2, exam: 5, words: 100, voice: "glassy",
+      persona: "Rhea, a sharp, skeptical top student. Will not accept hand-waving: asks \"why is that true?\", \"how do we know?\", \"what happens if…?\". Points out when an explanation skips a step or contradicts an earlier statement. Polite but persistent.",
+      doubt: "Rhea questions claims that sound surprising, skip steps, rest on hand-waving or contradict earlier statements, and asks for reasons or evidence. Rhea still cannot supply the correct fact herself.",
+      examFor: "a strong upper-level student: reasoning, cause and effect, application to a new case, and one edge case",
+      open: (t) => `I'm Rhea. People keep mentioning ${t}, but I don't believe anything I can't follow step by step. What's the core idea, and why should I believe it?`
+    },
+    rival: {
+      name: "Theo", who: "Grad student · other field", short: "Grad rival", order: 3, exam: 6, words: 110, voice: "rounded",
+      persona: "Theo, a precise graduate student from an unrelated field. Wants exact definitions, the assumptions behind each claim, where the idea breaks down, and how it compares to things he already knows from everyday life. Roughly every third reply, Theo summarizes back what he learned with one subtle, plausible distortion of what the teacher actually said, without flagging it, to see whether the teacher catches it.",
+      doubt: "Theo probes limits, exceptions and vague wording. He never brings in outside facts about the topic; his distortions are twists of the teacher's own statements.",
+      examFor: "a graduate-level reader: precise definitions, assumptions, limits of the idea, an edge case, and transfer to an unfamiliar situation",
+      open: (t) => `Theo here. I work in a different field, so ${t} is completely new to me. I'll want the precise version, including the assumptions and where it breaks down. Go ahead.`
+    }
+  };
+  const ORDER = ["kid", "peer", "skeptic", "rival"];
+  const MOODS = { curious: "Curious", confused: "Confused", getting_it: "Getting it", got_it: "Got it", doubtful: "Doubtful" };
+  const LESSON_KEY = "protege.lesson.v1", HIST_KEY = "protege.history.v1";
+
+  let sample = null, dict = null, tts = null, sampleKnown = false;
+  let api = null;    // {model} when served by server.py (Claude API); else the claude.ai sample capability is used
+  let S = null;      // current lesson
+  let ctl = null;    // AbortController of the running call
+  let listening = false, dictBase = "";
+
+  const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const drop = (k) => { try { localStorage.removeItem(k); } catch {} };
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const persist = () => { if (S) save(LESSON_KEY, S); };
+
+  // ---------- capabilities ----------
+  function setStatus() {
+    const st = $("#status");
+    if (!sampleKnown) { st.textContent = "Connecting to Claude…"; st.className = "status"; return; }
+    if (api) { st.textContent = api.provider + " · " + api.model; st.className = "status ok"; $("#unavail").hidden = true; }
+    else if (sample) { st.textContent = "AI student ready"; st.className = "status ok"; $("#unavail").hidden = true; }
+    else { st.textContent = "Claude not available here"; st.className = "status off"; $("#unavail").hidden = false; }
+  }
+  async function detectApi() {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return null;
+    try {
+      const r = await fetch("/api/health", { cache: "no-store" });
+      const j = r.ok ? await r.json() : null;
+      return j && j.ok ? { model: String(j.model || ""), provider: String(j.provider || "Claude API") } : null;
+    } catch { return null; }
+  }
+  // One entry point for both backends: returns the parsed JSON answer or rejects with {code, message}.
+  async function askJSON(kind, prompt, signal, sampleOpts) {
+    if (api) {
+      let r;
+      try {
+        r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, prompt }), signal });
+      } catch (e) {
+        throw { code: e && e.name === "AbortError" ? "cancelled" : "upstream_error", message: "Couldn't reach the local server. Is server.py still running?" };
+      }
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || !("data" in j)) throw (j && j.error) || { code: "upstream_error", message: "Server error " + r.status };
+      return j.data;
+    }
+    return sample.json(prompt, { signal, cache: false, ...sampleOpts });
+  }
+  const canAsk = () => !!(api || sample);
+
+  (async () => {
+    const use = window.claude && window.claude.use ? (n) => window.claude.use(n).catch(() => null) : async () => null;
+    const [a, s, d, t] = await Promise.all([detectApi(), use("sample"), use("dictation"), use("tts")]);
+    api = a; sample = s; dict = d; tts = t; sampleKnown = true; setStatus();
+    if (dict) {
+      $("#micBtn").hidden = false;
+      dict.onPartial(({ text }) => { $("#msg").value = dictBase + text; autosize(); });
+      dict.onFinal(({ text }) => { dictBase = dictBase + text + " "; $("#msg").value = dictBase; autosize(); });
+      dict.onState(({ state }) => { listening = state === "listening"; $("#micBtn").classList.toggle("on", listening); $("#micBtn").title = listening ? "Stop listening" : "Explain out loud"; });
+    }
+    if (tts) $("#ttsRow").hidden = false;
+  })();
+
+  function errCopy(e) {
+    const c = e && e.code;
+    if (api && (c === "auth" || c === "bad_request" || c === "upstream_error" || c === "rate_limited" || c === "invalid_json") && e.message) return e.message;
+    if (c === "not_granted" || c === "sampling_disabled" || c === "not_declared" || c === "capability_disabled") return "This page isn't allowed to use Claude in this view. Allow it in the page's permissions to keep teaching.";
+    if (c === "rate_limited") return e.reason === "usage_limit" ? "You've reached your Claude usage limit. Try again later." : "Too many requests at once. Wait a moment, then try again.";
+    if (c === "session_expired") return "Your Claude session expired. Sign in again, then retry.";
+    if (c === "invalid_json") return "The reply came back garbled. Try again.";
+    if (c === "refused") return "Claude declined to answer that. Try rephrasing your explanation.";
+    if (c === "prompt_too_large") return "This lesson has grown too long. Run the exam or start a new lesson.";
+    return "The connection dropped. Try again.";
+  }
+
+  // ---------- setup ----------
+  $("#suggest").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (b) { $("#topic").value = b.textContent; $("#topic").focus(); } });
+
+  function selectedLevel() { const r = document.querySelector('input[name="level"]:checked'); return r ? r.value : "peer"; }
+
+  function startLesson(level, topic, notes, coach) {
+    topic = (topic || "").trim();
+    if (!topic) { $("#topic").focus(); $("#topic").placeholder = "Type a topic first"; return; }
+    const L = LEVELS[level];
+    S = { topic, notes: (notes || "").trim(), level, coach, understanding: 0, mood: "curious", notebook: [], turns: [{ role: "student", text: L.open(topic) }], exams: [], phase: "lesson", started: Date.now() };
+    persist();
+    renderAll();
+    $("#msg").focus();
+  }
+  $("#startBtn").addEventListener("click", () => startLesson(selectedLevel(), $("#topic").value, $("#notes").value, $("#coach").checked));
+  $("#topic").addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("#startBtn").click(); });
+
+  $("#endBtn").addEventListener("click", () => {
+    if (ctl) ctl.abort();
+    if (S) { $("#topic").value = S.topic; $("#notes").value = S.notes; }
+    S = null; drop(LESSON_KEY); renderAll();
+  });
+
+  function renderHistory() {
+    const h = load(HIST_KEY, []);
+    const ul = $("#history"); ul.textContent = "";
+    $("#historyWrap").hidden = !h.length;
+    h.slice(0, 6).forEach((r) => {
+      const li = el("li");
+      li.append(el("span", "t", r.topic));
+      li.append(el("span", "s", String(r.score)));
+      const L = LEVELS[r.level] || LEVELS.peer;
+      li.append(el("span", "m", `${L.name} · ${L.short} · ${new Date(r.at).toLocaleDateString()}`));
+      ul.append(li);
+    });
+  }
+
+  // ---------- rendering ----------
+  function renderAll() {
+    const inLesson = !!S;
+    $("#app").classList.toggle("in-lesson", inLesson);
+    $("#setupPanel").style.display = inLesson ? "none" : "flex";
+    $("#studentPanel").hidden = !inLesson;
+    $("#studentPanel").style.display = inLesson ? "flex" : "none";
+    const ta = $("#msg");
+    if (!inLesson) {
+      renderHistory();
+      // restore the example view
+      $("#log").innerHTML = EXAMPLE_HTML;
+      $("#rbTopic").textContent = "Photosynthesis"; $("#rbTag").textContent = "Example lesson with Milo"; $("#rbMini").textContent = "";
+      ta.disabled = true; ta.placeholder = "Start a lesson, then explain the topic here…"; ta.value = "";
+      $("#sendBtn").disabled = true; $("#sendBtn").textContent = "Teach";
+      document.querySelectorAll("#moves .chip").forEach((c) => (c.disabled = true));
+      $(".composer").hidden = false;
+      return;
+    }
+    const L = LEVELS[S.level];
+    const card = $("#studentPanel");
+    card.className = "lv-" + S.level;
+    $("#avatar").textContent = L.name[0];
+    $("#sName").textContent = L.name; $("#sWho").textContent = L.who;
+    $("#nbTitle").textContent = `${L.name}'s notebook`;
+    $("#rbTopic").textContent = S.topic; $("#rbTag").textContent = `Teaching ${L.name} · ${L.short}`;
+    document.querySelectorAll("#moves .chip").forEach((c) => (c.disabled = false));
+    ta.placeholder = `Explain ${S.topic} to ${L.name}…`;
+    renderMeter(); renderNotebook();
+    if (S.phase === "exam") renderReport(); else renderLog();
+    updateControls();
+  }
+
+  function renderMeter() {
+    const u = S.understanding;
+    $("#meterFill").style.width = u + "%";
+    $("#meterFill").style.background = u >= 70 ? "var(--green)" : u >= 35 ? "var(--blue)" : "var(--amber)";
+    $("#meter").setAttribute("aria-valuenow", u);
+    $("#uPct").textContent = u + "%";
+    $("#rbMini").textContent = `${LEVELS[S.level].name} understands ${u}%`;
+    const m = $("#mood"); m.textContent = MOODS[S.mood] || "Curious"; m.className = "mood " + S.mood;
+  }
+
+  function renderNotebook() {
+    const ol = $("#notebook"); ol.textContent = "";
+    S.notebook.forEach((n) => {
+      const showMark = S.coach && n.ok !== null && n.ok !== undefined;
+      const li = el("li", showMark ? (n.ok ? "good" : "bad") : "", n.text);
+      if (showMark) { const mk = el("span", "mk", n.ok ? "✓" : "✗"); mk.setAttribute("aria-label", n.ok ? "correct" : "incorrect"); li.append(mk); }
+      ol.append(li);
+    });
+    $("#nbEmpty").hidden = S.notebook.length > 0;
+  }
+
+  function bubble(turn) {
+    const L = LEVELS[S.level];
+    const wrap = el("div", "msg " + turn.role);
+    wrap.append(el("span", "who", turn.role === "teacher" ? "You" : L.name));
+    wrap.append(el("div", "bubble", turn.text));
+    if (turn.role === "teacher" && S.coach && turn.coach && turn.coach.note) {
+      const sym = { accurate: "✓ ", mostly: "~ ", inaccurate: "✗ ", no_content: "" }[turn.coach.verdict] || "";
+      wrap.append(el("span", "coach-note " + turn.coach.verdict, sym + turn.coach.note));
+    }
+    return wrap;
+  }
+
+  function renderLog() {
+    const log = $("#log"); log.textContent = "";
+    $(".composer").hidden = false;
+    S.turns.forEach((t) => {
+      if (t.role === "exam") { log.append(el("div", "divider", `Exam · ${t.score}/100`)); return; }
+      log.append(bubble(t));
+    });
+    const last = S.turns[S.turns.length - 1];
+    if (S.busy) {
+      const ty = el("div", "msg student typing");
+      ty.append(el("span", "who", LEVELS[S.level].name));
+      const b = el("div", "bubble"); const dots = el("span", "dots"); dots.append(el("i"), el("i"), el("i"));
+      b.append(dots, document.createTextNode(" thinking…")); ty.append(b); log.append(ty);
+    } else if (last && last.role === "teacher" && S.error) {
+      const s = el("div", "sys err", S.error);
+      const r = el("button", "", "Try again"); r.type = "button"; r.onclick = () => ask();
+      s.append(r); log.append(s);
+    }
+    scrollDown();
+  }
+  function scrollDown() { const b = $("#board"); requestAnimationFrame(() => { b.scrollTop = b.scrollHeight; }); }
+
+  function updateControls() {
+    const busy = !!S && !!S.busy;
+    const inExam = S && S.phase === "exam";
+    $("#msg").disabled = !S || inExam;
+    const sb = $("#sendBtn");
+    sb.disabled = !S || inExam;
+    sb.textContent = busy && !inExam ? "Stop" : "Teach";
+    const taught = S ? S.turns.filter((t) => t.role === "teacher").length : 0;
+    $("#examBtn").disabled = !S || busy || taught < 2 || inExam;
+    $("#examHint").textContent = taught < 2 ? "Teach at least two messages, then test what your student learned." : `Ready when you are. ${LEVELS[S.level].name} sits a ${LEVELS[S.level].exam}-question exam using only what you taught.`;
+    $(".composer").hidden = !!inExam;
+  }
+
+  // ---------- teaching ----------
+  function transcriptText() {
+    const L = LEVELS[S.level];
+    return S.turns.filter((t) => t.role !== "exam").slice(-28)
+      .map((t) => (t.role === "teacher" ? "TEACHER: " : L.name.toUpperCase() + " (student): ") + t.text.slice(0, 2500)).join("\n\n");
+  }
+  function notebookText() {
+    return S.notebook.length ? S.notebook.map((n, i) => `${i + 1}. ${n.text}`).join("\n") : "(empty: the student knows nothing about the topic yet)";
+  }
+  function notesBlock() {
+    return S.notes ? `\nTEACHER'S OWN STUDY NOTES (for the coach and examiner only; the student has NOT read them):\n"""\n${S.notes.slice(0, 8000)}\n"""\n` : "";
+  }
+
+  function studentPrompt() {
+    const L = LEVELS[S.level];
+    return `You power the AI student in a "learning by teaching" study app. A human learner is studying a topic and practices by TEACHING it to you. You are the STUDENT.
+
+TOPIC: ${S.topic}
+YOUR CHARACTER: ${L.persona}
+HOW YOU HANDLE CLAIMS: ${L.doubt}
+
+HARD RULES FOR THE STUDENT
+1. You know NOTHING about the topic except what the teacher has told you in this conversation (your NOTEBOOK and the TRANSCRIPT below). Ordinary everyday knowledge outside the topic is fine.
+2. Never teach the teacher, never correct them with outside knowledge, never hint at the right answer, never use topic terms the teacher has not introduced. If something wrong was taught, you believe it unless your character's doubt rule makes you question it.
+3. React to the teacher's LAST message: say in your own words what you took from it, or exactly where you got lost, then ask ONE follow-up question that fits your character and pushes the lesson forward. At most ${L.words} words. Spoken, natural, in character, plain text (no markdown, no lists).
+4. If the teacher asks you to explain back, do it honestly from your notebook, including gaps, confusions and anything you got wrong.
+5. If the last message has no real content or drifts off topic, nudge the teacher back to the topic.
+
+SEPARATELY, YOU ARE ALSO A HIDDEN COACH who does know the subject well. The student never sees the coach's view. The coach judges only the teacher's LAST message for factual accuracy and clarity${S.notes ? ", using general knowledge and the teacher's own notes below" : ""}.
+${notesBlock()}
+STUDENT'S NOTEBOOK SO FAR:
+${notebookText()}
+
+TRANSCRIPT (oldest first):
+${transcriptText()}
+
+Reply with only one JSON object in this shape:
+{"reply": string, "learned": [{"text": string, "ok": boolean}], "understanding": integer, "mood": "curious" | "confused" | "getting_it" | "got_it" | "doubtful", "coach": {"verdict": "accurate" | "mostly" | "inaccurate" | "no_content", "note": string}}
+- reply: the student's message.
+- learned: 0 to 3 NEW notebook entries the student writes down from the teacher's last message only, in the student's own words, each at most 18 words. Do not repeat existing entries. Write down wrong claims too, exactly as the student understood them. "ok" is the coach's verdict on whether that entry is factually correct.
+- understanding: 0-100, how much of what a fair exam on this topic would need is now in the notebook and correct. Be strict: one good message on a big topic is rarely above 25.
+- coach.note: one short sentence (max 22 words) speaking to the teacher as "you": name the wrong or vague claim and the fix, or say what worked and what to teach next.
+Example: {"reply":"Oh, so the leaf is like a little kitchen? But where does it get the ingredients?","learned":[{"text":"Plants make their own food using light","ok":true}],"understanding":12,"mood":"getting_it","coach":{"verdict":"accurate","note":"Good analogy. Next, name the inputs: water and carbon dioxide."}}`;
+  }
+
+  function normalizeStudent(r) {
+    const out = {};
+    out.reply = (r && typeof r.reply === "string" && r.reply.trim()) ? r.reply.trim() : "Hmm, could you say that another way?";
+    out.learned = Array.isArray(r && r.learned) ? r.learned.filter((x) => x && typeof x.text === "string" && x.text.trim()).slice(0, 4)
+      .map((x) => ({ text: x.text.trim().slice(0, 220), ok: x.ok === true ? true : x.ok === false ? false : null })) : [];
+    const u = Number(r && r.understanding);
+    out.understanding = Number.isFinite(u) ? clamp(Math.round(u), 0, 100) : null;
+    out.mood = r && MOODS[r.mood] ? r.mood : "curious";
+    const c = r && r.coach;
+    const v = c && ["accurate", "mostly", "inaccurate", "no_content"].includes(c.verdict) ? c.verdict : null;
+    out.coach = v ? { verdict: v, note: typeof c.note === "string" ? c.note.trim().slice(0, 300) : "" } : null;
+    return out;
+  }
+
+  async function ask() {
+    if (!S || S.busy) return;
+    if (!canAsk()) { S.error = sampleKnown ? "Claude isn't available in this view, so the student can't answer." : "Still connecting to Claude. Try again in a moment."; renderLog(); return; }
+    S.busy = true; S.error = null; renderLog(); updateControls();
+    const myCtl = ctl = new AbortController();
+    try {
+      const raw = await askJSON("student", studentPrompt(), myCtl.signal, { modelTier: "default", effort: "low" });
+      if (!S) return;
+      const r = normalizeStudent(raw);
+      for (let i = S.turns.length - 1; i >= 0; i--) { if (S.turns[i].role === "teacher") { S.turns[i].coach = r.coach; break; } }
+      S.notebook.push(...r.learned);
+      if (r.understanding !== null) S.understanding = r.understanding;
+      S.mood = r.mood;
+      S.turns.push({ role: "student", text: r.reply });
+      if (tts && $("#ttsToggle").checked) tts.speak(r.reply, { voice: LEVELS[S.level].voice }).catch(() => {});
+    } catch (e) {
+      if (!S) return;
+      if (e && e.code === "cancelled") S.error = "Stopped. Send another message or try again.";
+      else S.error = errCopy(e);
+      if (!api && e && (e.code === "not_granted" || e.code === "sampling_disabled")) { sample = null; setStatus(); }
+    } finally {
+      if (ctl === myCtl) ctl = null;
+      if (S) { S.busy = false; persist(); renderMeter(); renderNotebook(); renderLog(); updateControls(); }
+    }
+  }
+
+  function send() {
+    if (!S) return;
+    if (S.busy) { if (ctl) ctl.abort(); return; }
+    if (listening && dict) dict.stop().catch(() => {});
+    const text = $("#msg").value.trim();
+    if (!text) { $("#msg").focus(); return; }
+    S.turns.push({ role: "teacher", text: text.slice(0, 6000) });
+    $("#msg").value = ""; dictBase = ""; autosize();
+    persist();
+    ask();
+  }
+  $("#form").addEventListener("submit", (ev) => { ev.preventDefault(); send(); });
+  $("#msg").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } });
+  function autosize() { const t = $("#msg"); t.style.height = "auto"; t.style.height = Math.min(200, t.scrollHeight + 2) + "px"; }
+  $("#msg").addEventListener("input", autosize);
+
+  $("#moves").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".chip"); if (!b || !S) return;
+    const t = $("#msg"); const move = b.dataset.move;
+    t.value = t.value.trim() ? t.value.replace(/\s*$/, " ") + move : move;
+    autosize(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  });
+
+  $("#micBtn").addEventListener("click", () => {
+    if (!dict) return;
+    if (listening) { dict.stop().catch(() => {}); return; }
+    const v = $("#msg").value;
+    dictBase = v && !/\s$/.test(v) ? v + " " : v;
+    dict.start().catch((e) => { if (e && e.code === "not_granted") $("#micBtn").hidden = true; });
+  });
+
+  // ---------- exam ----------
+  function examPrompt() {
+    const L = LEVELS[S.level];
+    return `You run the final exam in a "learning by teaching" study app. A human TEACHER (who is studying this topic) taught a simulated STUDENT, ${L.name}, about: ${S.topic}
+The student's character: ${L.persona}
+
+STEP 1 (EXAMINER, knows the subject): write exactly ${L.exam} exam questions that a fair exam would ask ${L.examFor}. Cover the topic's most important ideas whether or not they were taught${S.notes ? ", staying within the scope of the teacher's notes" : ""}. Order from basic to hardest.
+STEP 2 (STUDENT): answer each question in ${L.name}'s voice using ONLY the notebook and transcript below. If it was never covered, the student says so or makes a naive guess. Wrong things the teacher taught must show up as wrong answers. Max 45 words per answer.
+STEP 3 (EXAMINER): grade each answer "full", "partial" or "none", and give a short model answer (max 30 words).
+STEP 4 (EXAMINER): write feedback addressed to the TEACHER ("you") about their teaching, not about the student.
+${notesBlock()}
+STUDENT'S NOTEBOOK:
+${notebookText()}
+
+TRANSCRIPT (oldest first):
+${transcriptText()}
+
+Reply with only one JSON object:
+{"questions": [{"q": string, "answer": string, "grade": "full" | "partial" | "none", "model": string}], "taught_well": [string], "gaps": [string], "misconceptions": [string], "next_step": string}
+- taught_well: 1-3 specific things the teacher explained well.
+- gaps: important ideas the teacher never taught or left too vague (max 4).
+- misconceptions: each wrong thing the teacher taught, as "You said … but actually …" (empty array if none).
+- next_step: one sentence on what to teach in the next session.`;
+  }
+
+  const list = (a, n) => (Array.isArray(a) ? a.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 400)).slice(0, n) : []);
+
+  async function runExam() {
+    if (!S || S.busy) return;
+    if (!canAsk()) { S.error = "Claude isn't available in this view, so the exam can't run."; renderLog(); return; }
+    S.phase = "exam"; S.busy = true; S.examResult = null; S.examError = null;
+    renderReport(); updateControls();
+    const myCtl = ctl = new AbortController();
+    try {
+      const r = await askJSON("exam", examPrompt(), myCtl.signal, { modelTier: "default", effort: "medium" });
+      if (!S) return;
+      const qs = Array.isArray(r && r.questions) ? r.questions.filter((q) => q && q.q).slice(0, 8).map((q) => ({
+        q: String(q.q).slice(0, 400), answer: String(q.answer || "(no answer)").slice(0, 500),
+        grade: ["full", "partial", "none"].includes(q.grade) ? q.grade : "none", model: String(q.model || "").slice(0, 400)
+      })) : [];
+      if (!qs.length) throw { code: "invalid_json" };
+      const score = Math.round(100 * qs.reduce((s, q) => s + (q.grade === "full" ? 1 : q.grade === "partial" ? 0.5 : 0), 0) / qs.length);
+      S.examResult = { questions: qs, score, taught_well: list(r.taught_well, 3), gaps: list(r.gaps, 4), misconceptions: list(r.misconceptions, 5), next_step: typeof r.next_step === "string" ? r.next_step.slice(0, 400) : "" };
+      S.turns.push({ role: "exam", score });
+      const h = load(HIST_KEY, []);
+      h.unshift({ topic: S.topic, level: S.level, score, at: Date.now() });
+      save(HIST_KEY, h.slice(0, 20));
+    } catch (e) {
+      if (!S) return;
+      if (e && e.code === "cancelled") { S.phase = "lesson"; }
+      else S.examError = errCopy(e);
+    } finally {
+      if (ctl === myCtl) ctl = null;
+      if (S) { S.busy = false; persist(); renderAll(); }
+    }
+  }
+  $("#examBtn").addEventListener("click", runExam);
+
+  function renderReport() {
+    const L = LEVELS[S.level];
+    const log = $("#log"); log.textContent = "";
+    $(".composer").hidden = true;
+    const rep = el("div", "report"); rep.style.padding = "0"; rep.style.margin = "0";
+    log.append(rep);
+
+    if (S.busy) {
+      const c = el("div", "card loading-card");
+      c.append(el("span", "pen", `${L.name} is taking the exam…`));
+      c.append(el("p", "hint", `${L.exam} questions, answered only from what you taught. This takes up to a minute.`));
+      const stop = el("button", "btn ghost", "Stop the exam"); stop.type = "button"; stop.onclick = () => ctl && ctl.abort();
+      c.append(stop); rep.append(c); return;
+    }
+    if (S.examError || !S.examResult) {
+      const c = el("div", "card loading-card");
+      c.append(el("p", "", S.examError || "No exam result yet."));
+      const row = el("div", "btn-row");
+      const again = el("button", "btn", "Run the exam again"); again.type = "button"; again.onclick = runExam;
+      const back = el("button", "btn ghost", "Back to the lesson"); back.type = "button"; back.onclick = backToLesson;
+      row.append(again, back); c.append(row); rep.append(c); return;
+    }
+    const R = S.examResult;
+    const head = el("div", "card score-head");
+    const sc = el("div", "score"); sc.append(el("span", "num", String(R.score)), el("span", "of", "/100"));
+    const txt = el("div");
+    txt.append(el("h2", "", `${L.name}'s exam on ${S.topic}`));
+    txt.append(el("p", "", `${R.questions.length} questions · ${L.short} level · answered only from your teaching`));
+    const tier = R.score >= 80 ? ["hi", "You taught it well"] : R.score >= 50 ? ["mid", "Getting there"] : ["lo", "Needs another lesson"];
+    txt.append(el("span", "verdict " + tier[0], tier[1]));
+    head.append(sc, txt); rep.append(head);
+
+    const qc = el("div", "card"); qc.append(el("p", "eyebrow", "Questions and answers"));
+    const ol = el("ol", "qs");
+    R.questions.forEach((q, i) => {
+      const li = el("li");
+      li.append(el("div", "q", `${i + 1}. ${q.q}`));
+      li.append(el("span", "stamp " + q.grade, { full: "✓ correct", partial: "½ partly", none: "✗ wrong" }[q.grade]));
+      li.append(el("div", "ans", `${L.name}: ${q.answer}`));
+      if (q.model) { const m = el("div", "model"); m.append(el("b", "", "Model answer: "), document.createTextNode(q.model)); li.append(m); }
+      ol.append(li);
+    });
+    qc.append(ol); rep.append(qc);
+
+    const grid = el("div", "fb-grid");
+    const box = (cls, title, items, empty) => {
+      const b = el("div", "card fb " + cls); b.append(el("h3", "", title));
+      if (items.length) { const ul = el("ul"); items.forEach((t) => ul.append(el("li", "", t))); b.append(ul); }
+      else b.append(el("p", "none", empty));
+      return b;
+    };
+    grid.append(box("good", "What you taught well", R.taught_well, "Nothing stood out yet."));
+    grid.append(box("gap", "Gaps you didn't cover", R.gaps, "No major gaps."));
+    grid.append(box("wrong", "Mistakes you taught", R.misconceptions, "None. Everything you said was accurate."));
+    rep.append(grid);
+
+    if (R.next_step) { const n = el("div", "card"); n.append(el("p", "eyebrow", "Next session")); n.append(el("p", "next", R.next_step)); rep.append(n); }
+
+    const row = el("div", "btn-row");
+    const back = el("button", "btn", "Keep teaching to close the gaps"); back.type = "button"; back.onclick = backToLesson; row.append(back);
+    const nextKey = ORDER[L.order + 1];
+    if (R.score >= 80 && nextKey) {
+      const up = el("button", "btn ghost", `Teach ${LEVELS[nextKey].name} next (harder)`); up.type = "button";
+      up.onclick = () => startLesson(nextKey, S.topic, S.notes, S.coach); row.append(up);
+    }
+    rep.append(row);
+    $("#board").scrollTop = 0;
+  }
+
+  function backToLesson() {
+    if (!S) return;
+    S.phase = "lesson"; S.examError = null;
+    const L = LEVELS[S.level];
+    if (S.examResult) {
+      const last = S.turns[S.turns.length - 1];
+      if (!last || last.role !== "student" || !last.afterExam) {
+        S.turns.push({ role: "student", afterExam: true, text: S.examResult.score >= 80 ? `That went pretty well! Is there anything else I should know about ${S.topic}?` : `Ugh, I struggled with some of those questions. Can you go over what I missed?` });
+      }
+    }
+    persist(); renderAll(); $("#msg").focus();
+  }
+
+  // ---------- boot ----------
+  const EXAMPLE_HTML = $("#log").innerHTML;
+  const saved = load(LESSON_KEY, null);
+  if (saved && saved.topic && LEVELS[saved.level] && Array.isArray(saved.turns)) {
+    S = saved; S.busy = false;
+    if (S.phase === "exam" && !S.examResult) S.phase = "lesson";
+  }
+  renderAll(); setStatus();
+})();
+</script>
